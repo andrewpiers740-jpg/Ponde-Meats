@@ -101,14 +101,12 @@ export function customerOrderConfirmationEmail(order: OrderRecord): { subject: s
     <p class="p">We have received your wholesale order <strong>#${order.orderNumber}</strong>. Our butcher team at Cowirra SA has queued your cold-chain order.</p>
 
     <div class="callout">
-      <strong style="color:${PRIMARY_ACCENT}; font-size:15px;">Next Step: Payment Details</strong>
+      <strong style="color:${PRIMARY_ACCENT}; font-size:15px;">Next Step: We Will Send You Payment Details</strong>
       <p style="margin:6px 0 0 0; font-size:14px; color:#4b5563;">
-        You have selected <strong>${order.paymentMethod}</strong> (Includes an instant 5% discount: <strong>-${money(order.discount)}</strong>).
-        Our accounts desk will issue your official bank/PayID details shortly. You can also view live payment details and copy fields directly via the link below:
+        You have selected <strong>${order.paymentMethod}</strong> (includes an instant 5% discount: <strong>-${money(order.discount)}</strong>).
+        Our team will review your order and send your payment details to you directly in a separate message.
+        <strong>Please do not make any payment until you have received those details from us.</strong>
       </p>
-      <div style="margin-top:12px;">
-        <a href="https://${SITE.domain}/order/payment-details/?order=${order.orderNumber}" class="btn" style="margin:0;">View Payment Details &amp; Copy Fields</a>
-      </div>
     </div>
 
     <h2 style="font-size:16px; font-weight:700; color:#111827; margin:24px 0 8px 0;">Order Summary (#${order.orderNumber})</h2>
@@ -251,7 +249,7 @@ export function paymentDetailsEmail(
     <p class="p"><strong>Click-to-Copy &amp; Mobile Payment Page:</strong></p>
     <p class="p">Tap each detail field directly to copy on your phone or computer:</p>
     <div>
-      <a href="https://${SITE.domain}/order/payment-details/?order=${order.orderNumber}" class="btn">Open Interactive Payment Page</a>
+      <a href="https://${SITE.domain}/order/payment-details/?order=${order.orderNumber}&amp;token=${order.paymentToken || ''}" class="btn">Open Interactive Payment Page</a>
     </div>
 
     <div style="background-color:#f3f4f6; padding:16px; border-radius:6px; margin:20px 0;">

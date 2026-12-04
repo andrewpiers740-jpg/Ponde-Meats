@@ -123,12 +123,7 @@ export default function AccountPage() {
                   </p>
                   <div className="mt-3 pt-2 border-t border-neutral-100 flex justify-between items-center">
                     <span className="font-mono font-bold text-[#881326]">$675.50 AUD</span>
-                    <Link
-                      href="/order/payment-details/?order=32975"
-                      className="text-[#881326] hover:underline font-semibold"
-                    >
-                      View Payment Details →
-                    </Link>
+                    <span className="text-neutral-500">Payment details are sent by our team</span>
                   </div>
                 </div>
               </div>

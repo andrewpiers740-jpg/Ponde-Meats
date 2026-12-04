@@ -1,4 +1,9 @@
+import { randomBytes } from 'crypto';
 import { getRedis } from '@/lib/redis';
+
+export function newPaymentToken(): string {
+  return randomBytes(16).toString('hex');
+}
 
 export interface OrderItem {
   id: string;
@@ -41,6 +46,8 @@ export interface OrderRecord {
   paymentConfirmedAt?: string;
   receiptNote?: string;
   customPaymentDetails?: string;
+  /** Secret token that unlocks the public payment-details page; only ever sent by an admin. */
+  paymentToken?: string;
 }
 
 const REDIS_ORDERS_KEY = 'pondemeats:orders';
@@ -139,12 +146,18 @@ export async function updateOrder(id: string, updates: Partial<OrderRecord>): Pr
   return saveOrder(updated);
 }
 
-export async function markOrderSent(id: string, customDetails?: string): Promise<OrderRecord | null> {
+export async function markOrderSent(
+  id: string,
+  customDetails?: string,
+  paymentToken?: string
+): Promise<OrderRecord | null> {
+  const existing = await getOrder(id);
   return updateOrder(id, {
     status: 'Payment Sent',
     paymentDetailsSent: true,
     paymentDetailsSentAt: new Date().toISOString(),
     customPaymentDetails: customDetails,
+    paymentToken: paymentToken || existing?.paymentToken || newPaymentToken(),
   });
 }
 

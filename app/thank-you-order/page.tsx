@@ -35,10 +35,10 @@ function ThankYouOrderContent({ searchParams }: { searchParams: Promise<{ order?
           <span>Please Watch Your Email For Official Payment Details</span>
         </div>
         <p className="text-xs text-neutral-600 leading-relaxed">
-          We have sent an order confirmation to your email address. Our accounts desk will review your order items and dispatch your official Bank Transfer (OSKO) and PayID details, including your instant 5% discount deduction.
+          We have sent an order confirmation to your email address. Our accounts desk will review your order and send your official Bank Transfer (OSKO) or PayID details directly to you, with your instant 5% discount applied.
         </p>
         <p className="text-xs text-neutral-500">
-          Once your payment details email arrives, you can complete the transfer directly from your banking app.
+          Please do not make any payment until you have received those details from us. Once they arrive, you can complete the transfer directly from your banking app.
         </p>
       </div>
 

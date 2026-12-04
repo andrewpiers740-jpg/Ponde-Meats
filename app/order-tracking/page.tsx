@@ -8,8 +8,8 @@ import { Search, Snowflake, CheckCircle, Clock, Truck, ShieldAlert, ArrowRight }
 
 interface OrderLookupResult {
   orderNumber: string;
-  customerName: string;
   total: number;
+  paymentDetailsSent?: boolean;
   status: string;
   paymentMethod: string;
   items: { name: string; quantity: number }[];
@@ -26,16 +26,17 @@ export default function OrderTrackingPage() {
 
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderNumber.trim()) return;
+    if (!orderNumber.trim() || !email.trim()) return;
 
     setLoading(true);
     setError(null);
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/order/payment-details/?order=${orderNumber.trim()}`);
+      const res = await fetch(`/api/order/status?order=${encodeURIComponent(orderNumber.trim())}&contact=${encodeURIComponent(email.trim())}`);
       if (!res.ok) {
-        throw new Error('Order not found. Please check your 5-digit order number (e.g. 32975).');
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error || 'Order not found. Please check your order number and the email or phone number you used.');
       }
       const json = await res.json();
       setOrderData(json.order);
@@ -108,20 +109,21 @@ export default function OrderTrackingPage() {
                   required
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
-                  placeholder="e.g. 32975"
+                  placeholder="Your 5-digit order number"
                   className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-neutral-300 rounded-md focus:ring-1 focus:ring-[#881326] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-1">
-                  Email or Phone (Optional)
+                  Email or Phone Used On The Order *
                 </label>
                 <input
                   type="text"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. 0412 884 921"
+                  placeholder="Email address or phone number"
                   className="w-full px-3 py-2 text-xs bg-white border border-neutral-300 rounded-md focus:ring-1 focus:ring-[#881326] focus:outline-none"
                 />
               </div>
@@ -156,9 +158,6 @@ export default function OrderTrackingPage() {
                 <h2 className="text-xl font-bold font-mono text-neutral-900 mt-0.5">
                   #{orderData.orderNumber}
                 </h2>
-                <p className="text-xs text-neutral-500 mt-1">
-                  Customer: <strong>{orderData.customerName}</strong>
-                </p>
               </div>
 
               <div className="sm:text-right">
@@ -218,15 +217,17 @@ export default function OrderTrackingPage() {
               </div>
             </div>
 
-            {/* Payment link if pending */}
+            {/* Payment details are never shown here: our team sends them directly. */}
             {orderData.status.toLowerCase().includes('pending') && (
-              <div className="pt-2 flex justify-between items-center text-xs">
-                <span className="text-neutral-500">Need to view bank details or upload receipt?</span>
+              <div className="pt-2 text-xs text-neutral-600 bg-neutral-50 border border-neutral-200 rounded-lg p-3 leading-relaxed">
+                {orderData.paymentDetailsSent
+                  ? 'Your payment details have been sent to you by our team. Please check your email or WhatsApp.'
+                  : 'Our team is reviewing your order and will send your payment details to you directly by email or WhatsApp. Please do not make any payment until you receive them.'}
                 <Link
-                  href={`/order/payment-details/?order=${orderData.orderNumber}`}
-                  className="font-bold text-[#881326] hover:underline flex items-center gap-1"
+                  href="/contact"
+                  className="font-bold text-[#881326] hover:underline inline-flex items-center gap-1 ml-1"
                 >
-                  <span>View Payment Details</span>
+                  <span>Need help?</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

@@ -118,9 +118,6 @@ Here are our payment details for your transfer:
 
 ${paymentDetailsBlob}
 
-*Public Click-to-Copy Link:*
-https://${SITE.domain}/order/payment-details/?order=${orderNumber}
-
 Once completed, please reply with a screenshot of your transfer receipt or upload it at:
 https://${SITE.domain}/order/confirm-payment/?order=${orderNumber}
 

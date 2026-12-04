@@ -435,7 +435,7 @@ export default function CheckoutModal() {
               </div>
 
               <p className="text-[11px] text-neutral-500 text-center leading-relaxed">
-                Whichever button you press, your order is secured and a confirmation email is dispatched immediately. You will receive official OSKO/PayID transfer instructions to complete payment.
+                Whichever button you press, your order is received and a confirmation email is sent immediately. Our team will then send your official OSKO/PayID payment details to you directly. Please do not pay until you receive them.
               </p>
             </div>
           </div>

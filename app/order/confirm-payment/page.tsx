@@ -9,7 +9,7 @@ import { CheckCircle, Upload, ArrowRight, MessageSquare, ShieldCheck, Clock } fr
 
 function ConfirmPaymentContent() {
   const searchParams = useSearchParams();
-  const orderNumber = searchParams.get('order') || '32975';
+  const orderNumber = searchParams.get('order') || '';
 
   const [customerName, setCustomerName] = useState('');
   const [receiptNote, setReceiptNote] = useState('');

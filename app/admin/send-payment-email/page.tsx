@@ -12,25 +12,15 @@ import { ArrowLeft, Send, CheckCircle, Clock, Copy, AlertCircle, RefreshCw } fro
 
 function SendPaymentEmailContent() {
   const searchParams = useSearchParams();
-  const initialOrderNumber = searchParams.get('order') || '32975';
+  const initialOrderNumber = searchParams.get('order') || '';
 
   const { passcode } = useAdminPasscode();
   const [orderNumber, setOrderNumber] = useState(initialOrderNumber);
   const [order, setOrder] = useState<any>(null);
   const [loadingOrder, setLoadingOrder] = useState(false);
 
-  // Default Australian Banking details block for Cowirra SA
-  const defaultBankBlob = `
-Bank: Commonwealth Bank of Australia
-BSB: 065-000
-Account Number: 1098 7654
-Account Name: Ponde Meats Pty Ltd
-PayID: 0485901075
-Payment Reference: ${initialOrderNumber}
-Notes: Please quote Order #${initialOrderNumber} on your transfer.
-  `.trim();
-
-  const [paymentBlob, setPaymentBlob] = useState(defaultBankBlob);
+  // No default payment details: the admin must type or paste the real details for each order.
+  const [paymentBlob, setPaymentBlob] = useState('');
   const [customNotes, setCustomNotes] = useState('Your order will be boned, cut to specification, and vacuum sealed upon payment receipt.');
   
   // Calculate parsed fields reactively without cascading effect
@@ -95,7 +85,7 @@ Notes: Please quote Order #${initialOrderNumber} on your transfer.
     }
   };
 
-  const orderTotal = order ? order.total : 675.5;
+  const orderTotal = order ? order.total : 0;
   const customerName = order ? order.customerName : 'Valued Customer';
   const customerPhone = order ? order.phone : SITE.contact.phoneFormatted;
 
@@ -186,6 +176,7 @@ Notes: Please quote Order #${initialOrderNumber} on your transfer.
               <textarea
                 rows={7}
                 required
+                placeholder={'Bank: ...\nBSB: ...\nAccount Number: ...\nAccount Name: ...\nPayID: ...\nPayment Reference: ...'}
                 value={paymentBlob}
                 onChange={(e) => setPaymentBlob(e.target.value)}
                 className="w-full font-mono text-xs p-3 border border-neutral-300 rounded-md focus:ring-1 focus:ring-[#881326] focus:outline-none"
@@ -261,7 +252,7 @@ Notes: Please quote Order #${initialOrderNumber} on your transfer.
 
             <div className="pt-2">
               <Link
-                href={`/order/payment-details/?order=${orderNumber}`}
+                href={`/order/payment-details/?order=${orderNumber}&token=${order?.paymentToken || ''}`}
                 target="_blank"
                 className="text-xs text-[#881326] hover:underline font-bold block text-center"
               >

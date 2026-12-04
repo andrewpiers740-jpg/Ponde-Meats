@@ -143,9 +143,9 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'payment',
     question: 'How do I complete payment using PayID or Bank Transfer (OSKO)?',
     answer:
-      'When completing checkout, select "Bank Transfer (OSKO)" or "PayID". You will receive an immediate confirmation screen and email with our South Australian business PayID and official BSB/Account numbers, alongside your unique 5-digit order reference number (e.g. #32975). Open your mobile banking app, enter the payment details with your order reference in the description, and transfer. PayID and OSKO clear in seconds.',
+      'When completing checkout, select "Bank Transfer (OSKO)" or "PayID" and place your order. You will receive an order confirmation straight away. Our team then reviews your order and sends you our official payment details directly by email or WhatsApp, together with your unique 5-digit order reference number. Once you have received them, open your banking app, enter the details with your order reference in the description, and transfer. PayID and OSKO clear in seconds. Please do not make any payment before you have received the details from us.',
     keyPoints: [
-      'Enter our registered Australian business PayID or BSB/Account',
+      'Wait for our team to send you the official payment details',
       'Always quote your 5-digit order reference in the transfer description',
       'Upload receipt directly to our portal or text to WhatsApp: 0485 901 075',
     ],

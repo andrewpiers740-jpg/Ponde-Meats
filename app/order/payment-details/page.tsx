@@ -19,7 +19,8 @@ import {
 
 function PaymentDetailsContent() {
   const searchParams = useSearchParams();
-  const orderNumber = searchParams.get('order') || '32975';
+  const orderNumber = searchParams.get('order') || '';
+  const token = searchParams.get('token') || '';
 
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
@@ -29,8 +30,14 @@ function PaymentDetailsContent() {
     async function loadDetails() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/order/payment-details/?order=${orderNumber}`);
-        if (!res.ok) throw new Error('Order details could not be retrieved');
+        if (!orderNumber || !token) {
+          throw new Error('Payment details are only available from the secure link in the email our team sends you.');
+        }
+        const res = await fetch(`/api/order/payment-details/?order=${encodeURIComponent(orderNumber)}&token=${encodeURIComponent(token)}`);
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(body?.error || 'Payment details are not available for this order yet.');
+        }
         const json = await res.json();
         setData(json);
       } catch (err: unknown) {
@@ -40,7 +47,7 @@ function PaymentDetailsContent() {
       }
     }
     loadDetails();
-  }, [orderNumber]);
+  }, [orderNumber, token]);
 
   if (loading) {
     return (

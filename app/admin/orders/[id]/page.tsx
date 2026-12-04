@@ -213,11 +213,11 @@ export default function AdminOrderDetailPage() {
 
           <div className="flex items-center gap-2">
             <Link
-              href={`/order/payment-details/?order=${order.orderNumber}`}
+              href={`/order/payment-details/?order=${order.orderNumber}&token=${order.paymentToken || ''}`}
               target="_blank"
               className="text-neutral-500 hover:text-neutral-800 flex items-center gap-1"
             >
-              <span>View Public Payment Page</span>
+              <span>View Customer Payment Page</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
