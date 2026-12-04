@@ -13,15 +13,53 @@ function ConfirmPaymentContent() {
 
   const [customerName, setCustomerName] = useState('');
   const [receiptNote, setReceiptNote] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState('');
+  const [fileInfo, setFileInfo] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [receiptSent, setReceiptSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFileName(e.target.files[0].name);
+  const MAX_BYTES = 4 * 1024 * 1024; // keeps the upload under the hosting request limit
+
+  /** Shrinks large phone screenshots/photos in the browser so they fit the upload limit. */
+  const prepareReceipt = async (f: File): Promise<File> => {
+    if (!f.type.startsWith('image/') || f.type === 'image/gif' || f.size <= 1_500_000) return f;
+    try {
+      const bmp = await createImageBitmap(f);
+      const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return f;
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      if (blob && blob.size < f.size) {
+        return new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      }
+    } catch {
+      // some formats (e.g. HEIC) cannot be decoded here; send the original file instead
     }
+    return f;
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const picked = e.target.files && e.target.files[0];
+    if (!picked) return;
+    const prepared = await prepareReceipt(picked);
+    if (prepared.size > MAX_BYTES) {
+      setFile(null);
+      setFileName('');
+      setFileInfo('');
+      setError('That file is too large (4MB maximum). Please choose a smaller screenshot or send it on WhatsApp.');
+      return;
+    }
+    setFile(prepared);
+    setFileName(prepared.name);
+    setFileInfo((prepared.size / 1024 < 1024 ? Math.round(prepared.size / 1024) + ' KB' : (prepared.size / 1048576).toFixed(1) + ' MB') + ' ready to send');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -30,18 +68,18 @@ function ConfirmPaymentContent() {
     setError(null);
 
     try {
-      const res = await fetch('/api/order/confirm-payment/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderNumber,
-          customerName: customerName.trim(),
-          receiptNote: receiptNote.trim(),
-          receiptFileName: fileName,
-        }),
-      });
+      const body = new FormData();
+      body.append('orderNumber', orderNumber);
+      body.append('customerName', customerName.trim());
+      body.append('receiptNote', receiptNote.trim());
+      if (file) body.append('receipt', file, file.name);
 
-      if (!res.ok) throw new Error('Failed to record confirmation');
+      const res = await fetch('/api/order/confirm-payment/', { method: 'POST', body });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error || 'Failed to record confirmation. Please try again or use WhatsApp.');
+      }
+      setReceiptSent(Boolean(json.receiptAttached));
       setSubmitted(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error confirming payment');
@@ -71,7 +109,7 @@ function ConfirmPaymentContent() {
           <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
           <h2 className="text-lg font-bold text-emerald-950">Payment Confirmation Received!</h2>
           <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
-            Thank you! Your payment verification note has been forwarded to the accounts desk at Cowirra SA. Your cold-chain refrigerated run is being queued.
+            Thank you! Your payment confirmation has been forwarded to the accounts desk at Cowirra SA{receiptSent ? ", including your receipt" : ""}. We will verify your payment and queue your cold-chain refrigerated run.
           </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -118,7 +156,7 @@ function ConfirmPaymentContent() {
               <div className="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center bg-white hover:border-[#881326] transition-colors cursor-pointer relative">
                 <input
                   type="file"
-                  accept="image/*,.pdf"
+                  accept="image/*,.pdf,.heic,.heif"
                   onChange={handleFileChange}
                   className="absolute inset-0 opacity-0 cursor-pointer"
                 />
@@ -127,7 +165,7 @@ function ConfirmPaymentContent() {
                   {fileName ? fileName : 'Click to select bank receipt screenshot or PDF'}
                 </span>
                 <span className="text-[11px] text-neutral-400 mt-1 block">
-                  PNG, JPG, or PDF up to 10MB
+                  {fileInfo || 'PNG, JPG, HEIC or PDF up to 4MB (large photos are shrunk automatically)'}
                 </span>
               </div>
             </div>

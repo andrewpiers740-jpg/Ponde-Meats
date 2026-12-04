@@ -39,7 +39,7 @@ export function parsePaymentDetail(rawText: string): ParsedPaymentDetail {
   let paymentLink: string | undefined;
 
   for (const line of lines) {
-    // Check for BSB (e.g. BSB: 065-000 or 065000)
+    // Check for BSB (e.g. BSB: 000-000 or 000000)
     const bsbMatch = line.match(/(?:bsb|sort\s*code)[\s:=]+([0-9]{3}[-\s]?[0-9]{3})/i);
     if (bsbMatch && !bsb) {
       bsb = bsbMatch[1].trim();

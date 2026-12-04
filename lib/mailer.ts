@@ -8,6 +8,13 @@ export interface SendMailOptions {
   text?: string;
   from?: string;
   replyTo?: string;
+  attachments?: {
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+    /** Content-ID so the HTML can show the image inline with <img src="cid:..."> */
+    cid?: string;
+  }[];
 }
 
 export interface SendMailResult {
@@ -78,6 +85,7 @@ export async function sendEmail(opts: SendMailOptions): Promise<SendMailResult> 
       html: opts.html,
       text: opts.text,
       replyTo: opts.replyTo || SITE.contact.email,
+      attachments: opts.attachments,
     });
 
     return {
