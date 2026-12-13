@@ -3,6 +3,27 @@ import { money } from '@/lib/order';
 import { OrderRecord } from '@/lib/orderStore';
 import { EnquiryRecord } from '@/lib/enquiryStore';
 import { ParsedPaymentDetail } from '@/lib/order';
+import { escapeHtml as esc } from '@/lib/sanitize';
+
+/** Returns a copy of an order whose text fields are HTML-escaped for email templates. */
+function safeOrder(o: OrderRecord): OrderRecord {
+  return {
+    ...o,
+    orderNumber: esc(o.orderNumber),
+    customerName: esc(o.customerName),
+    email: esc(o.email),
+    phone: esc(o.phone),
+    address: esc(o.address),
+    suburb: esc(o.suburb),
+    state: esc(o.state),
+    postcode: esc(o.postcode),
+    preferredDeliveryDate: o.preferredDeliveryDate ? esc(o.preferredDeliveryDate) : o.preferredDeliveryDate,
+    notes: o.notes ? esc(o.notes) : o.notes,
+    paymentMethod: esc(o.paymentMethod),
+    paymentToken: o.paymentToken ? encodeURIComponent(o.paymentToken) : o.paymentToken,
+    items: o.items.map((it) => ({ ...it, name: esc(it.name), variantName: it.variantName ? esc(it.variantName) : it.variantName })),
+  };
+}
 
 const PRIMARY_ACCENT = SITE.reply.brand.primary; // '#881326'
 const HEADER_DARK = SITE.reply.brand.headerDark; // '#121212'
@@ -17,7 +38,7 @@ function emailShell(title: string, preheader: string, contentHtml: string): stri
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}</title>
+  <title>${esc(title)}</title>
   <style>
     body { margin: 0; padding: 0; background-color: #f4f1ea; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; -webkit-font-smoothing: antialiased; }
     table { border-collapse: collapse; }
@@ -77,7 +98,8 @@ function emailShell(title: string, preheader: string, contentHtml: string): stri
 /**
  * Customer Order Confirmation Email (sent unconditionally on all orders, including WhatsApp orders)
  */
-export function customerOrderConfirmationEmail(order: OrderRecord): { subject: string; html: string } {
+export function customerOrderConfirmationEmail(rawOrder: OrderRecord): { subject: string; html: string } {
+  const order = safeOrder(rawOrder);
   const subject = `Order Confirmation #${order.orderNumber} - ${SITE.name}`;
   const preheader = `Thank you for your order #${order.orderNumber}. We have received your order details and are preparing payment instructions.`;
 
@@ -161,8 +183,9 @@ export function customerOrderConfirmationEmail(order: OrderRecord): { subject: s
 /**
  * Shop Notification Email for new orders
  */
-export function shopOrderNotificationEmail(order: OrderRecord): { subject: string; html: string } {
-  const subject = `[NEW WHOLESALE ORDER] #${order.orderNumber} - ${order.customerName} (${money(order.total)})`;
+export function shopOrderNotificationEmail(rawOrder: OrderRecord): { subject: string; html: string } {
+  const order = safeOrder(rawOrder);
+  const subject = `[NEW WHOLESALE ORDER] #${order.orderNumber} - ${rawOrder.customerName} (${money(order.total)})`;
   const preheader = `New order #${order.orderNumber} placed via ${order.channel.toUpperCase()}. Total: ${money(order.total)}.`;
 
   const itemLines = order.items
@@ -204,10 +227,11 @@ export function shopOrderNotificationEmail(order: OrderRecord): { subject: strin
  * Payment Details Email sent to customer by Admin
  */
 export function paymentDetailsEmail(
-  order: OrderRecord,
+  rawOrder: OrderRecord,
   parsed: ParsedPaymentDetail,
   customNotes?: string
 ): { subject: string; html: string } {
+  const order = safeOrder(rawOrder);
   const subject = `Payment Details for Order #${order.orderNumber} - ${SITE.name}`;
   const preheader = `Please find your official payment transfer details for order #${order.orderNumber} (${money(order.total)}).`;
 
@@ -215,8 +239,8 @@ export function paymentDetailsEmail(
     .map(
       (f) => `
     <tr>
-      <td style="font-weight:600; width:35%; background-color:#f9fafb; color:#4b5563;">${f.label}:</td>
-      <td style="font-weight:700; font-family:monospace; font-size:15px; color:#111827;">${f.value}</td>
+      <td style="font-weight:600; width:35%; background-color:#f9fafb; color:#4b5563;">${esc(f.label)}:</td>
+      <td style="font-weight:700; font-family:monospace; font-size:15px; color:#111827;">${esc(f.value)}</td>
     </tr>
   `
     )
@@ -244,7 +268,7 @@ export function paymentDetailsEmail(
       </tbody>
     </table>
 
-    ${customNotes ? `<div class="callout"><p style="margin:0; font-size:14px;"><strong>Butcher Note:</strong> ${customNotes}</p></div>` : ''}
+    ${customNotes ? `<div class="callout"><p style="margin:0; font-size:14px;"><strong>Butcher Note:</strong> ${esc(customNotes)}</p></div>` : ''}
 
     <p class="p"><strong>Click-to-Copy &amp; Mobile Payment Page:</strong></p>
     <p class="p">Tap each detail field directly to copy on your phone or computer:</p>
@@ -256,7 +280,7 @@ export function paymentDetailsEmail(
       <strong style="color:#111827; font-size:14px;">After Making Payment:</strong>
       <p style="margin:6px 0 0 0; font-size:13px; color:#4b5563;">
         Please upload your transfer screenshot or receipt at: <br>
-        <a href="https://${SITE.domain}/order/confirm-payment/?order=${order.orderNumber}" style="color:${PRIMARY_ACCENT}; font-weight:600;">https://${SITE.domain}/order/confirm-payment/?order=${order.orderNumber}</a><br>
+        <a href="https://${SITE.domain}/order/confirm-payment/?order=${order.orderNumber}&amp;token=${order.paymentToken || ''}" style="color:${PRIMARY_ACCENT}; font-weight:600;">Upload your receipt for order #${order.orderNumber}</a><br>
         Or reply directly to this email or via WhatsApp. Once verified, cold-chain transport is immediately dispatched.
       </p>
     </div>
@@ -271,8 +295,9 @@ export function paymentDetailsEmail(
  */
 export function enquiryReplyEmail(
   enquiry: EnquiryRecord,
-  replyMessage: string
+  rawReplyMessage: string
 ): { subject: string; html: string } {
+  const replyMessage = esc(rawReplyMessage);
   const subject = `Re: ${enquiry.subject || 'Your enquiry with Ponde Meats'}`;
   const preheader = `Response from Ponde Meats Cowirra SA regarding your enquiry.`;
 
@@ -280,7 +305,7 @@ export function enquiryReplyEmail(
     subject,
     preheader,
     `
-    <h1 class="h1">Hello ${enquiry.name},</h1>
+    <h1 class="h1">Hello ${esc(enquiry.name)},</h1>
     <p class="p">Thank you for getting in touch with <strong>${SITE.name}</strong>.</p>
 
     <div style="background-color:#f9fafb; border-left:4px solid ${PRIMARY_ACCENT}; padding:18px; border-radius:4px; margin:20px 0;">
@@ -289,7 +314,7 @@ export function enquiryReplyEmail(
 
     <div style="background-color:#f3f4f6; padding:12px 16px; border-radius:4px; font-size:13px; color:#6b7280; margin-top:24px;">
       <strong>Your Original Enquiry (${new Date(enquiry.createdAt).toLocaleDateString('en-AU')}):</strong><br>
-      <em>"${enquiry.message}"</em>
+      <em>"${esc(enquiry.message)}"</em>
     </div>
 
     <p class="p" style="margin-top:20px;">

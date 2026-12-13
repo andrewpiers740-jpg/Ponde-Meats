@@ -28,6 +28,7 @@ export default function CheckoutModal() {
     discount,
     shipping,
     total,
+    discountCodeApplied,
     clearCart,
     isMinOrderMet,
   } = useCart();
@@ -42,6 +43,7 @@ export default function CheckoutModal() {
   const [preferredDeliveryDate, setPreferredDeliveryDate] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'Bank Transfer (OSKO)' | 'PayID'>('Bank Transfer (OSKO)');
   const [notes, setNotes] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -63,13 +65,10 @@ export default function CheckoutModal() {
     setLoading(true);
     setErrorMessage(null);
 
-    // Generate random 5-digit order number matching format e.g. 32980
-    const randomSuffix = Math.floor(10000 + Math.random() * 90000).toString();
-    const orderNumber = randomSuffix;
-
     const payload = {
       formName: 'order',
-      orderNumber,
+      website: honeypot,
+      promoApplied: discountCodeApplied,
       customerName: customerName.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -101,9 +100,12 @@ export default function CheckoutModal() {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        throw new Error('Failed to record order. Please try again or chat with our butcher desk.');
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result?.orderNumber) {
+        throw new Error(result?.error || 'Failed to record order. Please try again or chat with our butcher desk.');
       }
+      // The server assigns the order number and confirms the totals.
+      const orderNumber: string = String(result.orderNumber);
 
       // If WhatsApp channel, generate prefilled WhatsApp link with customer greeting "Hi Ponde Meats,"
       if (channel === 'whatsapp') {
@@ -306,6 +308,9 @@ export default function CheckoutModal() {
                     placeholder="e.g. Cut steaks to 300g thickness, bone and roll lamb shoulders, gate code 1234."
                     className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-md focus:ring-1 focus:ring-[#881326] focus:outline-none"
                   />
+                </div>
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                  <label>Leave this field empty<input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
                 </div>
               </div>
             </div>

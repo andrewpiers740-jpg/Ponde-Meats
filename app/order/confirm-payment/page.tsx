@@ -10,6 +10,7 @@ import { CheckCircle, Upload, ArrowRight, MessageSquare, ShieldCheck, Clock } fr
 function ConfirmPaymentContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get('order') || '';
+  const token = searchParams.get('token') || '';
 
   const [customerName, setCustomerName] = useState('');
   const [receiptNote, setReceiptNote] = useState('');
@@ -70,6 +71,7 @@ function ConfirmPaymentContent() {
     try {
       const body = new FormData();
       body.append('orderNumber', orderNumber);
+      body.append('token', token);
       body.append('customerName', customerName.trim());
       body.append('receiptNote', receiptNote.trim());
       if (file) body.append('receipt', file, file.name);

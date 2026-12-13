@@ -3,6 +3,8 @@ import { getOrder, markPaymentConfirmed } from '@/lib/orderStore';
 import { sendEmail } from '@/lib/mailer';
 import { SITE } from '@/src/config/site';
 import { money } from '@/lib/order';
+import { timingSafeEqual } from 'crypto';
+import { rateLimited, clientIp } from '@/lib/sanitize';
 
 export const runtime = 'nodejs';
 
@@ -43,6 +45,7 @@ export async function POST(req: NextRequest) {
     let orderNumber = '';
     let customerName = '';
     let receiptNote = '';
+    let token = '';
     let originalName = '';
     let file: Buffer | null = null;
 
@@ -52,6 +55,7 @@ export async function POST(req: NextRequest) {
       orderNumber = String(form.get('orderNumber') || '').trim();
       customerName = String(form.get('customerName') || '').trim();
       receiptNote = String(form.get('receiptNote') || '').trim();
+      token = String(form.get('token') || '').trim();
       const upload = form.get('receipt');
       if (upload && typeof upload !== 'string' && upload.size > 0) {
         if (upload.size > MAX_RECEIPT_BYTES) {
@@ -69,15 +73,27 @@ export async function POST(req: NextRequest) {
       orderNumber = String(data.orderNumber || '').trim();
       customerName = String(data.customerName || '').trim();
       receiptNote = String(data.receiptNote || '').trim();
+      token = String(data.token || '').trim();
     }
 
     if (!orderNumber) {
       return NextResponse.json({ ok: false, error: 'Order number is required' }, { status: 400 });
     }
 
+    if (rateLimited(`receipt:${clientIp(req.headers)}`, 10, 10 * 60_000)) {
+      return NextResponse.json({ ok: false, error: 'Too many attempts. Please wait a few minutes.' }, { status: 429 });
+    }
+
+    // The order must be unlocked by the secret token from the admin-sent payment link.
     const order = await getOrder(orderNumber);
-    if (!order) {
-      return NextResponse.json({ ok: false, error: 'Order not found' }, { status: 404 });
+    const expected = order?.paymentToken || '';
+    const a = Buffer.from(token);
+    const b = Buffer.from(expected);
+    if (!order || !expected || a.length !== b.length || !timingSafeEqual(a, b)) {
+      return NextResponse.json(
+        { ok: false, error: 'This receipt link is not valid. Please use the link in the payment email from our team, or send your receipt on WhatsApp.' },
+        { status: 404 }
+      );
     }
 
     // Validate and describe the receipt (if one was sent).

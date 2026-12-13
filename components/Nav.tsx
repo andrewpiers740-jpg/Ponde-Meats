@@ -15,13 +15,13 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8 h-20">
+        <div className="flex items-center justify-between gap-3 sm:gap-8 h-20">
           {/* Zone 1: Brand Wordmark with Authentic Logo */}
           <Link
             href="/"
-            className="flex items-center gap-3.5 group shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#881326] rounded-md"
+            className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0 sm:shrink-0 sm:whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#881326] rounded-md"
           >
-            <div className="relative w-12 h-12 rounded overflow-hidden border border-neutral-200 bg-white shrink-0 shadow-sm">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded overflow-hidden border border-neutral-200 bg-white shrink-0 shadow-sm">
               <Image
                 src="/images/logo.jpg"
                 alt="Ponde Meats Wholesale Butcher Logo"
@@ -31,11 +31,11 @@ export default function Nav() {
                 referrerPolicy="no-referrer"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-neutral-900 group-hover:text-[#881326] transition-colors leading-none">
+            <div className="flex flex-col min-w-0">
+              <span className="text-lg sm:text-xl truncate font-bold tracking-tight text-neutral-900 group-hover:text-[#881326] transition-colors leading-none">
                 PONDE MEATS
               </span>
-              <span className="text-[11px] font-semibold tracking-wider text-neutral-500 uppercase mt-1">
+              <span className="hidden sm:block text-[11px] font-semibold tracking-wider text-neutral-500 uppercase mt-1">
                 WHOLESALE BUTCHER · SA
               </span>
             </div>
@@ -100,7 +100,7 @@ export default function Nav() {
           </nav>
 
           {/* Zone 3: 1 Primary Action Area */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Search link */}
             <Link
               href="/search"
@@ -125,7 +125,7 @@ export default function Nav() {
             {/* Primary Action: Cart Button with count & subtotal */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-2.5 px-4 py-2 bg-[#881326] hover:bg-[#721020] text-white rounded-md font-medium text-sm transition-all shadow-sm active:scale-95 whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 bg-[#881326] hover:bg-[#721020] text-white rounded-md font-medium text-sm transition-all shadow-sm active:scale-95 whitespace-nowrap shrink-0"
               aria-label={`View Cart (${itemCount} items)`}
             >
               <ShoppingBag className="w-4 h-4" />

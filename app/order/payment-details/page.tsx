@@ -151,7 +151,7 @@ function PaymentDetailsContent() {
       {/* Action CTA to Confirm Payment */}
       <div className="space-y-3">
         <Link
-          href={`/order/confirm-payment/?order=${order.orderNumber}`}
+          href={`/order/confirm-payment/?order=${encodeURIComponent(order.orderNumber)}&token=${encodeURIComponent(token)}`}
           className="w-full py-3.5 px-4 bg-[#881326] hover:bg-[#721020] text-white rounded-lg font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all"
         >
           <span>I Have Completed Transfer — Submit Receipt / Screenshot</span>

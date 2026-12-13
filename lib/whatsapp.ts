@@ -105,8 +105,13 @@ export function waAdminPaymentDetailsMessage(
   customerName: string,
   orderNumber: string,
   total: number,
-  paymentDetailsBlob: string
+  paymentDetailsBlob: string,
+  paymentToken?: string
 ): string {
+  const uploadLine = paymentToken
+    ? `Once completed, please reply with a screenshot of your transfer receipt or upload it at:
+https://${SITE.domain}/order/confirm-payment/?order=${orderNumber}&token=${encodeURIComponent(paymentToken)}`
+    : `Once completed, please reply here with a screenshot of your transfer receipt.`;
   return `${adminGreeting()}
 
 Hi ${customerName},
@@ -118,8 +123,7 @@ Here are our payment details for your transfer:
 
 ${paymentDetailsBlob}
 
-Once completed, please reply with a screenshot of your transfer receipt or upload it at:
-https://${SITE.domain}/order/confirm-payment/?order=${orderNumber}
+${uploadLine}
 
 Our Cowirra SA dispatch team will prepare your cold-chain shipment right away!`;
 }

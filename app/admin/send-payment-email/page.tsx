@@ -77,6 +77,7 @@ function SendPaymentEmailContent() {
         throw new Error(json.error || 'Failed to dispatch email');
       }
 
+      if (json.order) setOrder(json.order);
       setSentSuccess(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error sending email');
@@ -94,7 +95,8 @@ function SendPaymentEmailContent() {
     customerName,
     orderNumber,
     orderTotal,
-    paymentBlob
+    paymentBlob,
+    order?.paymentToken
   );
 
   return (

@@ -18,6 +18,7 @@ export default function WholesalePage() {
     message: '',
   });
 
+  const [honeypot, setHoneypot] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export default function WholesalePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formName: 'wholesale',
+          website: honeypot,
           name: formData.contactName,
           businessName: formData.businessName,
           email: formData.email,
@@ -43,7 +45,10 @@ export default function WholesalePage() {
         }),
       });
 
-      if (!res.ok) throw new Error('Submission failed');
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error || 'Submission failed');
+      }
       setSuccess(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to submit inquiry');
@@ -199,6 +204,9 @@ export default function WholesalePage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                    <label>Leave this field empty<input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
+                  </div>
                   {error && (
                     <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded text-xs">
                       {error}
