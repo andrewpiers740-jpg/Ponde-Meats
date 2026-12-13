@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { BLOG_POSTS } from '@/src/config/blog';
 import { BLOG_CONTENT } from '@/src/config/blog-content';
 import { SITE } from '@/src/config/site';
+import { breadcrumbLd } from '@/lib/breadcrumbs';
 import { ArrowLeft } from 'lucide-react';
 
 const shorten = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
@@ -86,6 +87,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <article className="bg-white min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd([['Home', '/'], ['Blog', '/blog'], [post.title, `/blog/${post.slug}`]])) }} />
 
       {/* Banner */}
       <div className="bg-[#121212] text-white py-14 px-4 sm:px-6 lg:px-8 border-b border-neutral-800">

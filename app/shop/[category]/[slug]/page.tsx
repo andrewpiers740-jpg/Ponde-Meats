@@ -257,6 +257,7 @@ Could you please confirm availability and provide transfer instructions for refr
                     </button>
                     <input
                       type="number"
+                      aria-label={`Number of packs for ${product.name}`}
                       min="1"
                       max="100"
                       value={quantity}

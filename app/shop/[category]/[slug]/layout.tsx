@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { PRODUCTS, SITE } from '@/src/config/site';
+import { PRODUCTS, SITE, CATEGORIES } from '@/src/config/site';
+import { breadcrumbLd } from '@/lib/breadcrumbs';
 
 type Params = { category: string; slug: string };
 
@@ -43,8 +44,16 @@ export default async function ProductLayout({ children, params }: { children: Re
       seller: { '@type': 'Organization', name: SITE.name },
     },
   };
+  const cat = product && CATEGORIES.find((c) => c.id === product.category);
+  const crumbs = product && breadcrumbLd([
+    ['Home', '/'],
+    ['Shop', '/shop'],
+    [cat ? cat.name : product.category, `/shop/${product.category}`],
+    [product.name, `/shop/${product.category}/${product.slug}`],
+  ]);
   return (
     <>
+      {crumbs && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />}
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />}
       {children}
     </>

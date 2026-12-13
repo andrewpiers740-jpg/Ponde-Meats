@@ -13,7 +13,7 @@ import JsonLd from '@/components/JsonLd';
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${SITE.domain}`),
   alternates: { canonical: './' },
-  title: { default: `${SITE.name} – ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name} | Wholesale & Bulk Butcher in South Australia`, template: `%s | ${SITE.name}` },
   description: `${SITE.subTagline}. Minimum order $200, free delivery over $1000, 5% OSKO/PayID discount.`,
   openGraph: {
     title: `${SITE.name} – Wholesale & Bulk Butcher SA`,
@@ -32,15 +32,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en-AU" className="scroll-smooth">
       <head>
         <JsonLd />
       </head>
       <body className="min-h-screen flex flex-col bg-white text-neutral-900 antialiased selection:bg-[#881326] selection:text-white" suppressHydrationWarning>
         <CartProvider>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-neutral-900 focus:px-4 focus:py-2 focus:rounded focus:shadow-lg">Skip to main content</a>
           <AnnouncementBar />
           <Nav />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <Footer />
           <CartDrawer />
           <CheckoutModal />

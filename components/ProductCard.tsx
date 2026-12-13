@@ -10,7 +10,6 @@ import {
   ShoppingBag,
   Check,
   ShieldCheck,
-  Star,
   ChevronRight,
   Info,
   X,
@@ -21,9 +20,12 @@ import {
 interface ProductCardProps {
   product: Product;
   compact?: boolean;
+  /** Heading level for the tile title; use h2 on pages whose main heading is an h1 (no h2 above the grid). */
+  headingLevel?: 'h2' | 'h3';
 }
 
-export default function ProductCard({ product, compact = false }: ProductCardProps) {
+export default function ProductCard({ product, compact = false, headingLevel = 'h3' }: ProductCardProps) {
+  const Heading = headingLevel;
   const { addItem, setIsCheckoutOpen } = useCart();
   const [quantity, setQuantity] = useState<number>(1);
   const [isAdded, setIsAdded] = useState(false);
@@ -92,11 +94,7 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
 
             {/* 5-Star Rating Pill Badge */}
             <div className="absolute top-2.5 right-2.5 bg-white/95 backdrop-blur-xs border border-neutral-200/90 px-2 py-0.5 rounded-md flex items-center gap-1 text-[11px] font-bold text-neutral-900 shadow-xs z-10">
-              <div className="flex items-center text-[#00B67A]">
-                {[...Array(5)].map((_, i) => (
-                  <span key={i} className="text-xs">★</span>
-                ))}
-              </div>
+              <span className="text-xs text-[#00B67A]" aria-hidden="true">★★★★★</span>
               <span>5.0</span>
             </div>
           </Link>
@@ -112,18 +110,14 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
 
             {/* Title */}
             <Link href={`/shop/${product.category}/${product.slug}`}>
-              <h3 className="font-bold text-neutral-900 text-sm group-hover:text-[#881326] transition-colors leading-snug line-clamp-2">
+              <Heading className="font-bold text-neutral-900 text-sm group-hover:text-[#881326] transition-colors leading-snug line-clamp-2">
                 {product.name}
-              </h3>
+              </Heading>
             </Link>
 
             {/* 5 Star Rating Row */}
             <div className="flex items-center gap-1.5 mt-1.5 text-[11px]">
-              <div className="flex text-amber-500">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-                ))}
-              </div>
+              <span className="text-amber-400 tracking-tight" aria-hidden="true">★★★★★</span>
               <span className="font-bold text-neutral-800">5.0</span>
               <span className="text-neutral-400">({product.reviewCount} verified)</span>
             </div>
@@ -233,6 +227,7 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
               {/* Number Input Range */}
               <input
                 type="number"
+                aria-label={`Number of packs for ${product.name}`}
                 min="1"
                 max="100"
                 value={quantity}

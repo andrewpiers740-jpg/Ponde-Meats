@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CATEGORIES, SITE } from '@/src/config/site';
+import { breadcrumbLd } from '@/lib/breadcrumbs';
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params;
@@ -13,6 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   };
 }
 
-export default function CategoryLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default async function CategoryLayout({ children, params }: { children: React.ReactNode; params: Promise<{ category: string }> }) {
+  const { category } = await params;
+  const cat = CATEGORIES.find((c) => c.id === category);
+  const crumbs = cat && breadcrumbLd([['Home', '/'], ['Shop', '/shop'], [cat.name, `/shop/${cat.id}`]]);
+  return (
+    <>
+      {crumbs && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />}
+      {children}
+    </>
+  );
 }
